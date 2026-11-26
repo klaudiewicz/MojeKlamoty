@@ -64,7 +64,7 @@ html[data-mode=senior] .min{display:none}
 .empty{text-align:center;padding:2rem 1rem;background:var(--card);border:2px dashed var(--line);border-radius:14px;margin-top:1rem}
 footer{margin-top:2rem;text-align:center;color:var(--mut);font-size:.9rem}
 .link{font:inherit;background:none;border:0;color:var(--g);text-decoration:underline;cursor:pointer;padding:.5rem}
-dialog{width:min(92vw,34rem);border:3px solid var(--g);border-radius:16px;padding:1.2rem;color:var(--ink)}
+dialog{max-height:92vh;overflow:auto;width:min(92vw,34rem);border:3px solid var(--g);border-radius:16px;padding:1.2rem;color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 dialog h3{font-size:1.4rem;margin:0 0 .6rem}
 label{display:block;font-weight:700;margin:.7rem 0 .2rem}
@@ -84,6 +84,25 @@ html[data-mode=senior] .row{--btn:3.3rem}
 h2{margin:1rem 0 .3rem;padding:.35rem .8rem}
 }
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.ico{width:1.25em;height:1.25em;vertical-align:-.22em;margin-right:.35rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip.spot{background:#fff;border:1.5px solid var(--g);color:var(--ink)}
+.spots{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.sp{display:inline-flex;border:2px solid var(--g);border-radius:99px;overflow:hidden;background:#fff}
+.sp button{font:inherit;border:0;background:transparent;color:var(--ink);padding:.3rem .8rem;min-height:2.5rem;cursor:pointer}
+.sp .x{padding:.3rem .65rem;color:#9B1C1C;font-weight:700;border-left:2px solid var(--line)}
+.sp.on{background:var(--g)}.sp.on button{color:#fff}
+.fchips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
+.fchip{font:inherit;font-weight:700;min-height:var(--btn);padding:0 .9rem;border:2px solid var(--g);background:#fff;color:var(--g);border-radius:12px;cursor:pointer}
+.fchip[aria-pressed=true]{background:var(--g);color:#fff}
+.fsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem}
+.fsel label{margin:0;font-size:.9rem}.fsel select{margin-top:.2rem}
+.qbtn{font:inherit;font-weight:700;font-size:1.3rem;width:calc(var(--btn) - .4rem);height:calc(var(--btn) - .4rem);border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.hl{outline:4px solid #E08A00;outline-offset:3px;border-radius:12px}
+#tour{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:4px solid var(--g);padding:.9rem 1rem;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+#tour[hidden]{display:none}
+#tour .in{max-width:880px;margin:auto}
+#tour h3{font-size:1.3rem;margin:.2rem 0}#tour p{margin:.3rem 0}#tour .acts{margin-top:.6rem}
+body.touring footer{padding-bottom:16rem}body.touring #toast{bottom:15rem}
 </style>
 </head>
 <body>
@@ -93,7 +112,7 @@ h2{margin:1rem 0 .3rem;padding:.35rem .8rem}
     <button data-act="mode" data-val="standard" aria-label="Tryb Standardowy" title="Tryb Standardowy"><span style="font-size:.95rem">A</span></button>
     <button data-act="mode" data-val="senior" aria-label="Tryb Seniora" title="Tryb Seniora"><span style="font-size:1.7rem">A</span></button>
   </div>
-</div></header>
+<button class="qbtn" data-act="tour" aria-label="Pokaż samouczek" title="Samouczek">?</button></div></header>
 
 <div class="wrap">
   <div class="searchbar"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 21 21"/></svg>
@@ -104,6 +123,7 @@ h2{margin:1rem 0 .3rem;padding:.35rem .8rem}
   <footer><p>Dane są zapisane tylko na tym urządzeniu.</p><button class="link" data-act="reset">Przywróć dane startowe</button></footer>
 </div>
 
+<div id="tour" role="dialog" aria-label="Samouczek" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="d1"><form id="pf">
@@ -112,9 +132,10 @@ h2{margin:1rem 0 .3rem;padding:.35rem .8rem}
   <label for="pc">Kategoria</label><input id="pc" list="cats" maxlength="30" placeholder="np. Nabiał">
   <datalist id="cats"></datalist>
   <label for="pl">Miejsce</label><select id="pl"></select>
+  <label for="ps">Dokładne miejsce (np. 4 szuflada)</label><input id="ps" maxlength="30" autocomplete="off" placeholder="Wybierz poniżej lub wpisz nowe"><div id="spots" class="spots"></div>
   <div class="grid">
     <div><label for="pq">Ilość</label><input id="pq" type="number" min="0" step="any" inputmode="decimal"></div>
-    <div><label for="pu">Jednostka</label><input id="pu" list="units" maxlength="12"><datalist id="units"><option>szt.<option>kg<option>opak.<option>l<option>rolka<option>g</datalist></div>
+    <div><label for="pu">Jednostka</label><input id="pu" list="units" maxlength="12"><datalist id="units"><option>szt.<option>kg<option>opak.<option>l<option>rolka<option>g<option>para</datalist></div>
     <div><label for="pm">Ostrzeż od</label><input id="pm" type="number" min="0" step="any" inputmode="decimal"></div>
   </div>
   <div class="acts"><button type="button" class="btn" data-act="close">Anuluj</button><button class="btn pri">Zapisz</button></div>
@@ -174,11 +195,41 @@ const CATALOG={
 "Przetwory i słoiki":["Ogórki kiszone","Ogórki konserwowe","Dżem truskawkowy","Powidła śliwkowe","Miód wielokwiatowy","Chrzan tarty","Musztarda delikatesowa","Majonez","Przecier pomidorowy (Passata)","Grzyby marynowane"],
 "Oleje i octy":["Olej rzepakowy","Olej słonecznikowy","Oliwa z oliwek extra virgin","Olej kokosowy","Olej sezamowy","Ocet spirytusowy 10%","Ocet jabłkowy","Ocet balsamiczny","Olej z pierwszego tłoczenia na zimno","Sos sojowy"]
 };
+const DEF_SPOTS={"Kuchnia":["Dolna półka","Górna szafka","1 szuflada","4 szuflada"],"Schowek":["Regał górny","Regał dolny","Przy drzwiach"],"Łazienka":["Pod umywalką","Nad pralką","Szafka przy lustrze"],"Garderoba":["Szafa – górna półka","Komoda – 1 szuflada","Komoda – 2 szuflada","Przedpokój – wieszak","Pudło pod łóżkiem"]};
+const CLOTHES=[
+{"id":101,"name":"Czapki zimowe","category":"Ubrania","qty":3,"unit":"szt.","location":"Garderoba","min":1,"spot":"Komoda – 1 szuflada"},
+{"id":102,"name":"Szaliki","category":"Ubrania","qty":4,"unit":"szt.","location":"Garderoba","min":1,"spot":"Komoda – 1 szuflada"},
+{"id":103,"name":"Rękawiczki","category":"Ubrania","qty":3,"unit":"para","location":"Garderoba","min":1,"spot":"Komoda – 1 szuflada"},
+{"id":104,"name":"Stroje kąpielowe","category":"Ubrania","qty":2,"unit":"szt.","location":"Garderoba","min":1,"spot":"Szafa – górna półka"},
+{"id":105,"name":"Skarpety wełniane","category":"Ubrania","qty":5,"unit":"para","location":"Garderoba","min":2,"spot":"Komoda – 2 szuflada"},
+{"id":106,"name":"Czapki z daszkiem","category":"Ubrania","qty":2,"unit":"szt.","location":"Garderoba","min":1,"spot":"Przedpokój – wieszak"}
+];
+const ICO={all:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",k:"M5 11h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 11h18M8 7c0-1.5 1.5-1.5 1.5-3M13 7c0-1.5 1.5-1.5 1.5-3",s:"M4 4h16v16H4zM4 12h16M9 4v8M15 12v8",b:"M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2",w:"M12 8V6.5a2 2 0 1 0-2-2M12 8l9 8H3z",p:"M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 10.5v.01"};
+function ico(n){const k=norm(n),t=n==="_all"?"all":/kuchn/.test(k)?"k":/schow|spiz/.test(k)?"s":/lazien/.test(k)?"b":/garder|ubran|szaf/.test(k)?"w":"p";return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[t]}"/></svg>`}
+const TOUR=[
+{t:"Witaj w Moich Klamotach!",x:"Tu zapiszesz, co masz w domu i gdzie to leży. Pokażę Ci w kilku krokach, co jest gdzie.",s:""},
+{t:"Szukaj i dodawaj",x:"Wpisz nazwę w polu wyszukiwania. Przycisk z plusem dodaje nowy produkt.",s:".searchbar"},
+{t:"Miejsca w domu",x:"Każda zakładka to inne miejsce. Liczba w rogu to ilość produktów. „Wszystko” pokazuje całość z filtrami, a ikona domku z plusem dodaje nowe miejsce.",s:"#tabs"},
+{t:"Plus, minus i szczegóły",x:"Przyciski − i + zmieniają ilość. Dotknij produktu, a pojawi się „Edytuj produkt”. Tam wpiszesz dokładne miejsce, np. „4 szuflada” albo „Pod umywalką”.",s:".row"},
+{t:"Skończyło się",x:"Gdy ilość spadnie do zera, produkt trafia do tej zakładki, czyli na listę zakupów. Stąd możesz go przywrócić albo ukryć.",s:".tab.out"},
+{t:"Rozmiar liter i pomoc",x:"Przyciski „A” przełączają zwykły i powiększony Tryb Seniora. Przycisk „?” uruchomi ten samouczek ponownie.",s:".seg"}
+];
 const g=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l");
-const fresh=()=>({products:SEED.map(p=>({...p,hidden:false})),places:["Kuchnia","Schowek","Łazienka"],mode:"standard",cc:{}});
+const fresh=()=>({products:[...SEED,...CLOTHES].map(p=>({spot:"",...p,hidden:false})),places:["Kuchnia","Schowek","Łazienka","Garderoba"],mode:"standard",cc:{},spots:JSON.parse(JSON.stringify(DEF_SPOTS)),ver:2});
 function load(){for(const k of [KEY,"spizarnia-v1"]){try{const s=JSON.parse(localStorage.getItem(k));if(s&&s.products&&s.places)return s}catch(e){}}return fresh()}
+function migrate(){
+  S.cc=S.cc||{};
+  if(!S.spots)S.spots=JSON.parse(JSON.stringify(DEF_SPOTS));
+  if((S.ver||1)<2){
+    if(!S.places.includes("Garderoba"))S.places.push("Garderoba");
+    let id=Math.max(0,...S.products.map(p=>p.id));
+    CLOTHES.forEach(c=>{if(!S.products.some(p=>norm(p.name)===norm(c.name)))S.products.push({...c,id:++id,hidden:false})});
+    S.ver=2;
+  }
+  S.products.forEach(p=>{if(p.spot==null)p.spot=""});
+}
 function mergeCatalog(){
   let id=Math.max(0,...S.products.map(p=>p.id));
   for(const c in CATALOG){const d=CAT_DEF[c]||["Kuchnia","szt."],loc=S.places.includes(d[0])?d[0]:(S.places[0]||"Kuchnia");
@@ -186,14 +237,14 @@ function mergeCatalog(){
 }
 const hue=c=>{if(!(c in S.cc))S.cc[c]=Math.round(Object.keys(S.cc).length*137.508%360);return S.cc[c]};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-let S=load(),tab=S.places[0]||"_out",q="",tt,openId=null;
-S.cc=S.cc||{};mergeCatalog();
+let S=load(),tab=S.places[0]||"_out",q="",tt,openId=null,tourI=null,F={place:"",cat:"",qty:"",sort:"name"};
+migrate();mergeCatalog();
 
 function toast(m){const t=g("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2800)}
 
 function row(p,loc){
   const low=p.qty>0&&p.qty<=p.min,id=p.id,n=esc(p.name);
-  const info=`<div class="info"><b>${n}</b>${loc?`<span class="chip cat">${esc(p.category)}</span><span class="chip">${esc(p.location)}</span>`:""}${low?'<span class="chip warn">Kończy się</span>':""}<span class="min">Ostrzeżenie od: ${p.min} ${esc(p.unit)}</span></div>`;
+  const info=`<div class="info"><b>${n}</b>${p.spot?`<span class="chip spot">${esc(p.spot)}</span>`:""}${loc?`<span class="chip cat">${esc(p.category)}</span><span class="chip">${esc(p.location)}</span>`:""}${low?'<span class="chip warn">Kończy się</span>':""}<span class="min">Ostrzeżenie od: ${p.min} ${esc(p.unit)}</span></div>`;
   let ctl;
   if(p.qty>0)ctl=`<div class="ctl"><button class="step" data-act="minus" data-id="${id}" aria-label="Mniej: ${n}">−</button><span class="qty"><b>${p.qty}</b> ${esc(p.unit)}</span><button class="step pri" data-act="plus" data-id="${id}" aria-label="Więcej: ${n}">+</button></div>`;
   else ctl=`<div class="ctl"><button class="btn pri" data-act="restore" data-id="${id}">${p.hidden?"Dodaj":"Przywróć"}</button>${loc?"":`<button class="btn" data-act="hide" data-id="${id}">Ukryj z listy</button>`}</div>`;
@@ -210,15 +261,23 @@ function render(){
   document.documentElement.dataset.mode=S.mode;
   document.querySelectorAll("[data-act=mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.val===S.mode));
   const out=S.products.filter(p=>p.qty===0&&!p.hidden).length;
-  g("tabs").innerHTML=S.places.map(pl=>{const n=S.products.filter(p=>p.location===pl&&p.qty>0).length;
+  g("tabs").innerHTML=`<button class="tab" role="tab" aria-selected="${!q&&tab==="_all"}" data-act="tab" data-val="_all">${ico("_all")}Wszystko</button>`+S.places.map(pl=>{const n=S.products.filter(p=>p.location===pl&&p.qty>0).length;
     return `<button class="tab" role="tab" aria-selected="${!q&&tab===pl}" data-act="tab" data-val="${esc(pl)}">${esc(pl)}${n?`<span class="cnt">${n}</span>`:""}</button>`}).join("")
     +`<button class="tab out" role="tab" aria-selected="${!q&&tab==="_out"}" data-act="tab" data-val="_out">Skończyło się / Do kupienia${out?`<span class="cnt">${out}</span>`:""}</button>`
     +`<button class="tab add" data-act="newplace" aria-label="Nowe miejsce" title="Nowe miejsce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 9.5V20h14V9.5M12 13v5M9.5 15.5h5"/></svg></button>`;
   let h="";
   if(q){
-    const k=norm(q),r=S.products.filter(p=>norm(p.name).includes(k)||norm(p.category).includes(k));
+    const k=norm(q),r=S.products.filter(p=>norm(p.name).includes(k)||norm(p.category).includes(k)||norm(p.spot||"").includes(k));
     h=`<h2>Wyniki wyszukiwania: ${r.length}</h2>`+(r.length?r.map(p=>row(p,true)).join(""):`<div class="empty"><p>Nie znaleziono „${esc(q)}”.</p>${addBtn}</div>`)
       +`<div class="bar"><button class="btn" data-act="clearq">Wyczyść wyszukiwanie</button></div>`;
+  }else if(tab==="_all"){
+    const live=S.products.filter(p=>!p.hidden),cats=[...new Set(live.map(p=>p.category))].sort((a,b)=>a.localeCompare(b,"pl"));
+    const qo=[["","Każda ilość"],["in","Na stanie"],["low","Kończy się"],["many","Dużo"],["zero","Skończone (0)"]],so=[["name","Nazwa A–Z"],["asc","Ilość rosnąco"],["desc","Ilość malejąco"]];
+    const sel=(f,lab,o)=>`<label>${lab}<select data-f="${f}">${o.map(([v,t])=>`<option value="${esc(v)}"${F[f]===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
+    const l=live.filter(p=>(!F.place||p.location===F.place)&&(!F.cat||p.category===F.cat)&&({"":1,in:p.qty>0,low:p.qty>0&&p.qty<=p.min,many:p.qty>p.min,zero:p.qty===0}[F.qty]));
+    h=`<div class="fchips">`+[["","Wszystkie"],...S.places.map(x=>[x,x])].map(([v,t])=>`<button class="fchip" aria-pressed="${F.place===v}" data-act="fplace" data-val="${esc(v)}">${ico(v||"_all")}${esc(t)}</button>`).join("")
+      +`</div><div class="fsel">${sel("cat","Kategoria",[["","Wszystkie"],...cats.map(c=>[c,c])])}${sel("qty","Ilość",qo)}${sel("sort","Sortuj",so)}</div><p class="note">Pokazano: ${l.length}</p>`
+      +(l.length?(F.sort==="name"?groups(l,true):l.sort((a,b)=>F.sort==="asc"?a.qty-b.qty:b.qty-a.qty).map(p=>row(p,true)).join("")):`<div class="empty"><p>Nic nie pasuje do wybranych filtrów.</p><button class="btn" data-act="fclear">Wyczyść filtry</button></div>`);
   }else if(tab==="_out"){
     const l=S.products.filter(p=>p.qty===0&&!p.hidden);
     h=`<p class="note">Tu są produkty, które się skończyły. Kliknij „Przywróć”, gdy kupisz nowe.</p>`+(l.length?groups(l):`<div class="empty"><p>Nic się nie skończyło. Wszystko jest na stanie.</p></div>`);
@@ -229,10 +288,27 @@ function render(){
   }
   g("main").innerHTML=h;
   save();
+  if(tourI!==null)tourShow(false);
 }
 
 function setQty(p,n){p.qty=Math.max(0,Math.round(n*100)/100);if(p.qty>0)p.hidden=false;render()}
 
+function renderSpots(){
+  const pl=g("pl").value,cur=g("ps").value.trim(),list=S.spots[pl]||[];
+  g("spots").innerHTML=`<span class="sp${cur?"":" on"}"><button type="button" data-act="spot" data-val="">Brak</button></span>`
+   +list.map(x=>`<span class="sp${x===cur?" on":""}"><button type="button" data-act="spot" data-val="${esc(x)}">${esc(x)}</button><button type="button" class="x" data-act="delspot" data-val="${esc(x)}" aria-label="Usuń miejsce ${esc(x)}">✕</button></span>`).join("");
+}
+function tourShow(scroll){
+  document.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"));
+  const T=g("tour");
+  if(tourI===null){T.hidden=true;document.body.classList.remove("touring");return}
+  const st=TOUR[tourI],last=tourI===TOUR.length-1;
+  T.hidden=false;document.body.classList.add("touring");
+  T.innerHTML=`<div class="in"><small class="note">Krok ${tourI+1} z ${TOUR.length}</small><h3>${st.t}</h3><p>${st.x}</p><div class="acts" style="justify-content:space-between"><button class="btn" data-act="tourend">Pomiń</button><span style="display:flex;gap:.6rem">${tourI?'<button class="btn" data-act="tourprev">Wstecz</button>':""}<button class="btn pri" data-act="tournext">${last?"Gotowe":"Dalej"}</button></span></div></div>`;
+  const el=st.s&&document.querySelector(st.s);
+  if(el){el.classList.add("hl");if(scroll)el.scrollIntoView({block:"center",behavior:"smooth"})}
+}
+function tourEnd(){tourI=null;S.tour=2;save();tourShow()}
 function openForm(id){
   const p=S.products.find(x=>x.id===id)||{name:"",category:"",location:S.places.includes(tab)?tab:S.places[0],qty:1,unit:"szt.",min:1};
   g("pt").textContent=id?"Edytuj produkt":"Nowy produkt";
@@ -240,18 +316,19 @@ function openForm(id){
   g("pl").innerHTML=S.places.map(x=>`<option${x===p.location?" selected":""}>${esc(x)}</option>`).join("");
   g("names").innerHTML=S.products.map(x=>`<option value="${esc(x.name)}">`).join("");
   g("cats").innerHTML=[...new Set(S.products.map(x=>x.category))].map(c=>`<option value="${esc(c)}">`).join("");
-  g("d1").showModal();
+  g("ps").value=p.spot||"";renderSpots();g("d1").showModal();
 }
 
 g("pf").onsubmit=e=>{
   e.preventDefault();
-  const v={name:g("pn").value.trim(),category:g("pc").value.trim()||"Inne",location:g("pl").value,qty:Math.max(0,+g("pq").value||0),unit:g("pu").value.trim()||"szt.",min:Math.max(0,+g("pm").value||0)};
+  const v={name:g("pn").value.trim(),category:g("pc").value.trim()||"Inne",location:g("pl").value,qty:Math.max(0,+g("pq").value||0),unit:g("pu").value.trim()||"szt.",min:Math.max(0,+g("pm").value||0),spot:g("ps").value.trim()};
+  if(v.spot){const L=S.spots[v.location]=S.spots[v.location]||[];if(!L.includes(v.spot))L.push(v.spot)}
   if(!v.name)return;
   const id=+g("pid").value;let t;
   if(id){t=S.products.find(x=>x.id===id);Object.assign(t,v);toast("Zapisano zmiany")}
   else{
     t=S.products.find(x=>norm(x.name)===norm(v.name)&&x.location===v.location);
-    if(t){t.qty+=v.qty;t.category=v.category;t.unit=v.unit;toast("Zwiększono ilość: "+t.name)}
+    if(t){t.qty+=v.qty;t.category=v.category;t.unit=v.unit;t.spot=v.spot||t.spot;toast("Zwiększono ilość: "+t.name)}
     else{t={id:Date.now(),...v,hidden:false};S.products.push(t);toast("Dodano do listy: "+v.name)}
   }
   if(t.qty>0)t.hidden=false;
@@ -263,7 +340,8 @@ g("lf").onsubmit=e=>{
   else{S.places.push(n);tab=n;q="";g("q").value="";toast("Dodano miejsce: "+n)}
   g("d2").close();render();
 };
-g("pn").onchange=()=>{if(g("pid").value)return;const p=S.products.find(x=>norm(x.name)===norm(g("pn").value));if(p){g("pc").value=p.category;g("pu").value=p.unit;g("pl").value=p.location;g("pm").value=p.min}};
+g("pn").onchange=()=>{if(g("pid").value)return;const p=S.products.find(x=>norm(x.name)===norm(g("pn").value));if(p){g("pc").value=p.category;g("pu").value=p.unit;g("pl").value=p.location;g("pm").value=p.min;g("ps").value=p.spot||"";renderSpots()}};
+g("pl").onchange=()=>{g("ps").value="";renderSpots()};g("ps").oninput=renderSpots;
 g("q").oninput=e=>{q=e.target.value.trim();render()};
 
 document.addEventListener("click",e=>{
@@ -282,11 +360,23 @@ document.addEventListener("click",e=>{
   else if(a==="close")b.closest("dialog").close();
   else if(a==="clearq"){q="";g("q").value="";render()}
   else if(a==="delplace"){if(confirm(`Usunąć miejsce „${tab}”?`)){S.places=S.places.filter(x=>x!==tab);tab=S.places[0]||"_out";render();toast("Usunięto miejsce")}}
+  else if(a==="spot"){g("ps").value=v;renderSpots()}
+  else if(a==="delspot"){const pl=g("pl").value;if(confirm(`Usunąć na stałe miejsce „${v}” (${pl})?\nProdukty, które tu leżą, zostaną bez dokładnego miejsca.`)){S.spots[pl]=(S.spots[pl]||[]).filter(x=>x!==v);S.products.forEach(x=>{if(x.location===pl&&x.spot===v)x.spot=""});if(g("ps").value.trim()===v)g("ps").value="";save();renderSpots();render();toast("Usunięto miejsce: "+v)}}
+  else if(a==="fplace"){F.place=v;render()}
+  else if(a==="fclear"){F.place=F.cat=F.qty="";F.sort="name";render()}
+  else if(a==="tour"){tourI=0;tab=S.places[0]||"_all";q="";g("q").value="";render();tourShow(true)}
+  else if(a==="tournext"||a==="tourprev"){
+    tourI+=a==="tournext"?1:-1;
+    if(tourI>=TOUR.length)tourEnd();
+    else{if(TOUR[tourI].s===".row"&&(q||tab==="_out"||tab==="_all")){tab=S.places[0];q="";g("q").value="";render()}tourShow(true)}}
+  else if(a==="tourend")tourEnd();
   else if(a==="reset"){if(confirm("Przywrócić dane startowe? Twoje zmiany zostaną utracone.")){const m=S.mode;S=fresh();S.mode=m;mergeCatalog();tab=S.places[0];render();toast("Przywrócono dane startowe")}}
 });
+document.addEventListener("change",e=>{const f=e.target.dataset&&e.target.dataset.f;if(f){F[f]=e.target.value;render()}});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".row.tap")){e.preventDefault();e.target.click()}});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 render();
+if(S.tour!==2){tourI=0;tourShow(true)}
 </script>
 </body>
 </html>
